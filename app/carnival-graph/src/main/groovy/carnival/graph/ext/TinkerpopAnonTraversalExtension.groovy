@@ -13,6 +13,7 @@ import groovy.transform.EqualsAndHashCode
 import org.apache.tinkerpop.gremlin.process.traversal.util.DefaultTraversal
 import org.apache.tinkerpop.gremlin.process.traversal.dsl.graph.GraphTraversal
 import org.apache.tinkerpop.gremlin.process.traversal.dsl.graph.__
+import org.apache.tinkerpop.gremlin.process.traversal.Order
 
 import carnival.graph.EdgeDefinition
 import carnival.graph.VertexDefinition
@@ -39,6 +40,11 @@ class TinkerpopAnonTraversalExtension {
     /** @see TinkerpopTraversalExtension#both(DefaultTraversal, EdgeDefinition) */
     static GraphTraversal both(__ traversal, EdgeDefinition edef) {
         __.bothE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace).otherV()
+    }
+
+    /** @see TinkerpopTraversalExtension#both(DefaultTraversal, EdgeDefinition) */
+    static GraphTraversal bothE(__ traversal, EdgeDefinition edef) {
+        __.bothE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace)
     }
 
     /** @see TinkerpopTraversalExtension#in(DefaultTraversal, EdgeDefinition) */
@@ -88,6 +94,26 @@ class TinkerpopAnonTraversalExtension {
         //println "pdef: ${pdef}"
         //println "value: ${value}"
         __.has(pdef.label, value)
+    }
+
+    /** @see TinkerpopTraversalExtension#has(DefaultTraversal, PropertyDefinition, Object) */
+    static GraphTraversal by(__ traversal, PropertyDefinition pdef) {
+        __.by(pdef.label)
+    }
+
+    /** @see TinkerpopTraversalExtension#has(DefaultTraversal, PropertyDefinition, Object) */
+    static GraphTraversal by(__ traversal, PropertyDefinition pdef, Order orderBy) {
+        __.by(pdef.label, orderBy)
+    }
+
+    /** @see TinkerpopTraversalExtension#has(DefaultTraversal, PropertyDefinition, Object) */
+    static GraphTraversal properties(__ traversal, PropertyDefinition pdef) {
+        __.properties(pdef.label)
+    }
+
+    /** @see TinkerpopTraversalExtension#has(DefaultTraversal, PropertyDefinition, Object) */
+    static GraphTraversal values(__ traversal, PropertyDefinition pdef) {
+        __.values(pdef.label)
     }
 
 }

@@ -130,42 +130,51 @@ class CarnivalJanusBerkeley extends Carnival {
             set("storage.transactions", config.storage.transactions).
         open();
 
-        def transactionsAreSupported = gremlinGraph
-            .features()
-            .graph()
-        .supportsTransactions()
-        assert transactionsAreSupported
+        try {
+            def transactionsAreSupported = gremlinGraph
+                .features()
+                .graph()
+            .supportsTransactions()
+            assert transactionsAreSupported
 
-		def graphSchema
-        if (args.vertexBuilders) graphSchema = new DefaultGraphSchema(
-            args.vertexBuilders
-        )
-        else graphSchema = new DefaultGraphSchema()
+            def graphSchema
+            if (args.vertexBuilders) graphSchema = new DefaultGraphSchema(
+                args.vertexBuilders
+            )
+            else graphSchema = new DefaultGraphSchema()
 
-        def graphValidator = new DefaultGraphValidator()
-        def carnival = new CarnivalJanusBerkeley(
-            gremlinGraph, 
-            graphSchema, 
-            graphValidator
-        )
-        carnival.config = config
+            def graphValidator = new DefaultGraphValidator()
+            def carnival = new CarnivalJanusBerkeley(
+                gremlinGraph,
+                graphSchema,
+                graphValidator
+            )
+            carnival.config = config
 
-        if (graphDirExists) {
+            if (graphDirExists) {
 
-            carnival.openedExisting = true
-            carnival.initPropModelNoMgmt()
-            carnival.initVertModelNoMgmt()
-            carnival.initEdgeModelNoMgmt()
+                carnival.openedExisting = true
+                carnival.initPropModelNoMgmt()
+                carnival.initVertModelNoMgmt()
+                carnival.initEdgeModelNoMgmt()
 
-        } else {
+            } else {
 
-            carnival.initPropModel()
-            carnival.initVertModel()
-            carnival.initEdgeModel()
+                carnival.initPropModel()
+                carnival.initVertModel()
+                carnival.initEdgeModel()
 
+            }
+
+            return carnival
+        } catch (Throwable failure) {
+            try {
+                gremlinGraph.close()
+            } catch (Throwable closeFailure) {
+                if (!failure.is(closeFailure)) failure.addSuppressed(closeFailure)
+            }
+            throw failure
         }
-
-		return carnival
     }
 
 
@@ -210,7 +219,7 @@ class CarnivalJanusBerkeley extends Carnival {
         JanusGraphManagement mgmt = graph.openManagement()
         List<String> idxNames = new ArrayList<String>()
 
-        Exception exception
+        Throwable exception
 
         try {
 
@@ -224,18 +233,19 @@ class CarnivalJanusBerkeley extends Carnival {
                 janusSchemaManagementGlobal(mgmt)
             )
 
-        } catch (Exception e) {
+        } catch (Throwable e) {
             exception = e
             log.error "error creating janus schema", e
             log.warn "rolling back janus management"
             try {
                 mgmt.rollback()
-            } catch (Exception e2) {
+            } catch (Throwable e2) {
+                if (!e.is(e2)) e.addSuppressed(e2)
                 log.warn "error rolling back janus schema", e2
             }
             throw e
         } finally {
-            if (!exception) mgmt.commit()
+            if (!exception) commitSchema(mgmt)
         }
         log.trace "initPropModel idxNames: ${idxNames}"
 
@@ -392,6 +402,25 @@ class CarnivalJanusBerkeley extends Carnival {
     }
 
 
+    private static void commitSchema(JanusGraphManagement mgmt) {
+        try {
+            mgmt.commit()
+        } catch (Throwable e) {
+            if (GremlinTraitUtilities.isStrictTransactions()) abortSchema(mgmt, e)
+            throw e
+        }
+    }
+
+    private static void abortSchema(JanusGraphManagement mgmt, Throwable failure) {
+        try {
+            if (mgmt.isOpen()) mgmt.rollback()
+        } catch (Throwable rollbackFailure) {
+            if (!failure.is(rollbackFailure)) failure.addSuppressed(rollbackFailure)
+        }
+        throw failure
+    }
+
+
     /** */
     public void janusPropertySchema(Set<PropertyConstraint> propertyConstraints) {
         log.trace "janusPropertySchema propertyConstraints"
@@ -404,16 +433,20 @@ class CarnivalJanusBerkeley extends Carnival {
         JanusGraphManagement mgmt = graph.openManagement()
         List<String> idxNames
 
+        boolean schemaBuilt = false
         try {
 
             idxNames = janusPropertySchema(propertyConstraints, mgmt)
 
-        } catch (Exception e) {
+            schemaBuilt = true
+        } catch (Throwable e) {
+            if (GremlinTraitUtilities.isStrictTransactions()) abortSchema(mgmt, e)
+            if (!(e instanceof Exception)) throw e
             log.error "error creating janus property schema", e
             log.warn "rolling back janus management"
             mgmt.rollback()
         } finally {
-            mgmt.commit()
+            if (schemaBuilt || !GremlinTraitUtilities.isStrictTransactions()) commitSchema(mgmt)
         }
 
         // wait for index availability
@@ -525,6 +558,7 @@ class CarnivalJanusBerkeley extends Carnival {
 
         JanusGraphManagement mgmt = graph.openManagement()
 
+        boolean schemaBuilt = false
         try {
             Set<VertexLabel> vertexLabels = mgmt.getVertexLabels().toSet()
 
@@ -560,12 +594,15 @@ class CarnivalJanusBerkeley extends Carnival {
                     }
                 }
             }
-        } catch (Exception e) {
+            schemaBuilt = true
+        } catch (Throwable e) {
+            if (GremlinTraitUtilities.isStrictTransactions()) abortSchema(mgmt, e)
+            if (!(e instanceof Exception)) throw e
             log.error "error creating janus edge schema", e
             log.warn "rolling back janus management"
             mgmt.rollback()
         } finally {
-            mgmt.commit()
+            if (schemaBuilt || !GremlinTraitUtilities.isStrictTransactions()) commitSchema(mgmt)
         }
     }
 
@@ -582,6 +619,7 @@ class CarnivalJanusBerkeley extends Carnival {
         JanusGraphManagement mgmt = graph.openManagement()
         List<String> idxNames = new ArrayList<String>()
 
+        boolean schemaBuilt = false
         try {
             Set<PropertyKey> propertyKeys = mgmt.getRelationTypes(PropertyKey).toSet()
 
@@ -661,12 +699,15 @@ class CarnivalJanusBerkeley extends Carnival {
                 }
 
             }
-        } catch (Exception e) {
+            schemaBuilt = true
+        } catch (Throwable e) {
+            if (GremlinTraitUtilities.isStrictTransactions()) abortSchema(mgmt, e)
+            if (!(e instanceof Exception)) throw e
             log.error "error creating janus vertex schema", e
             log.warn "rolling back janus management"
             mgmt.rollback()
         } finally {
-            mgmt.commit()
+            if (schemaBuilt || !GremlinTraitUtilities.isStrictTransactions()) commitSchema(mgmt)
         }
 
         // wait for index availability

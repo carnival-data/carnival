@@ -21,7 +21,22 @@ class GremlinTraitUtilities {
     /** A log object used in a static context */
     static Logger log = LoggerFactory.getLogger(GremlinTraitUtilities)
 
+    private static final ThreadLocal<Boolean> strictTransactions = new ThreadLocal<>()
 
+    /** Propagate transaction failures for synchronous graph work in this scope. */
+    static <T> T withStrictTransactions(Closure<T> work) {
+        if (strictTransactions.get()) return work.call()
+        strictTransactions.set(true)
+        try {
+            work.call()
+        } finally {
+            strictTransactions.remove()
+        }
+    }
+
+    static boolean isStrictTransactions() {
+        strictTransactions.get() == true
+    }
     /**
      * Call the supplied closure passing in the graph and traversal source if
      * they are present.
@@ -99,6 +114,24 @@ class GremlinTraitUtilities {
 
         // decide if transactions will be used
         boolean useTx = transactionsAreSupported && args.useTransactionIfSupported
+        if (useTx && isStrictTransactions()) {
+            def tx = graph.tx()
+            if (args.commitExisting) tx.commit()
+            if (tx.isOpen()) tx.close()
+            tx.open()
+            try {
+                def result = maxClosureParams == 1 ? cl(g) : cl(graph, g)
+                if (tx.isOpen()) tx.commit()
+                return result
+            } catch (Throwable failure) {
+                try {
+                    if (tx.isOpen()) tx.rollback()
+                } catch (Throwable rollbackFailure) {
+                    if (!failure.is(rollbackFailure)) failure.addSuppressed(rollbackFailure)
+                }
+                throw failure
+            }
+        }
 
 		// deal with existing transaction
         if (useTx) {

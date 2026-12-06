@@ -109,11 +109,9 @@ trait GremlinTrait  {
         Graph graph = graph
         assert graph
 
-        try {
-            GremlinTraitUtilities.withGremlin(graph, g, cl)    
-        } finally {
-            if (g) g.close()
-        }        
+        g.withCloseable {
+            GremlinTraitUtilities.withGremlin(graph, g, cl)
+        }
     }
 
 }

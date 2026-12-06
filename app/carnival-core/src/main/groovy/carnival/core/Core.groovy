@@ -194,7 +194,25 @@ class Core {
         /** Contains */
         CONTAINS,
 
-        /** Is associated with */
+        /**
+         * A general association between two entities for which a more
+         * specific semantic characterization is not asserted.
+         *
+         * This relation may be used as the initial predicate when
+         * introducing new graph patterns. More specific predicates
+         * may be introduced as semantic distinctions, reasoning
+         * requirements, or validation requirements become apparent.
+         *
+         * The semantics of a graph assertion are conveyed by the
+         * combination of the source vertex type, edge type, target
+         * vertex type, and surrounding graph structure.
+         *
+         * No general symmetry, asymmetry, transitivity, reflexivity,
+         * or cardinality constraints are asserted.
+         *
+         * More specific association predicates may be considered
+         * conceptual specializations of this relation.
+         */
     	IS_ASSOCIATED_WITH,
 
         /** Describes */
@@ -239,10 +257,10 @@ class Core {
         VERSION,
 
         /** Has scope */
-        HAS_SCOPE,
+        HAS_SCOPE(dataType: Boolean.class),
 
         /** Has creation facility */
-        HAS_CREATION_FACILITY,
+        HAS_CREATION_FACILITY(dataType: Boolean.class),
 
         /** Success */
         SUCCESS,

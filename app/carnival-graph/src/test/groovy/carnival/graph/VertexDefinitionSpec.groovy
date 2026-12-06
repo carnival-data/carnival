@@ -360,6 +360,49 @@ class VertexDefinitionSpec extends Specification {
     }
 
 
+    def "are accepts matching vertices using isa semantics"() {
+        given:
+        def v1 = VX.THING_ONE.instance().withProperty(PX.PROP_A, 'a').create(graph)
+        def v2 = VX.THING_ONE.createVertex(graph)
+
+        expect:
+        VX.THING_ONE.are([v1])
+        VX.THING_ONE.are([v1, v2])
+    }
+
+
+    def "are rejects a vertex with a different label or namespace"() {
+        given:
+        def matching = VX.THING.createVertex(graph)
+        def wrongLabel = VX.THING_2.createVertex(graph)
+        def wrongNamespace = graph.addVertex(
+            T.label, VX.THING.label,
+            Base.PX.NAME_SPACE.label, 'other.namespace'
+        )
+
+        expect:
+        !VX.THING.are([matching, wrongLabel])
+        !VX.THING.are([matching, wrongNamespace])
+    }
+
+
+    def "are rejects non-vertex items"() {
+        given:
+        def matching = VX.THING.createVertex(graph)
+
+        expect:
+        !VX.THING.are([matching, 'not a vertex'])
+        !VX.THING.are([matching, null])
+    }
+
+
+    def "are rejects null and empty lists"() {
+        expect:
+        !VX.THING.are(null)
+        !VX.THING.are([])
+    }
+
+
     def "lookup"() {
         when:
         Vertex v1 = VX.THING.instance().create(graph)

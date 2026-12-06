@@ -276,6 +276,17 @@ trait VertexDefinition extends ElementDefinition {
     }
 
 
+    /**
+     * Return true if the collection is non-empty and every item is a vertex
+     * accepted by {@link #isa(Vertex)}.
+     * @param vs The collection to test
+     * @return True if every item matches, or false for a null or empty collection
+     */
+    public boolean are(Collection vs) {
+        return vs != null && !vs.isEmpty() && vs.every { it instanceof Vertex && isa(it) }
+    }
+
+
     ///////////////////////////////////////////////////////////////////////////
     // KNOWLEDGE GRAPH METHODS
     ///////////////////////////////////////////////////////////////////////////

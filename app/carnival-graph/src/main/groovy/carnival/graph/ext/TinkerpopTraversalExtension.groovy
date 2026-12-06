@@ -31,7 +31,7 @@ import carnival.graph.Base
 class TinkerpopTraversalExtension {
 
     /** 
-     * Extension of the Properties step tp accept a property definition.
+     * Extension of the Properties step to accept a property definition.
      *
      * @param traversal The traversal this method will modify.
      * @param pdef      The proprty definition
@@ -40,6 +40,19 @@ class TinkerpopTraversalExtension {
      */
     static GraphTraversal properties(DefaultTraversal traversal, PropertyDefinition pdef) {
         traversal.properties(pdef.label)
+    }
+
+
+    /** 
+     * Extension of the Values step to accept a property definition.
+     *
+     * @param traversal The traversal this method will modify.
+     * @param pdef      The proprty definition
+     * @return          The modified traversal
+     *
+     */
+    static GraphTraversal values(DefaultTraversal traversal, PropertyDefinition pdef) {
+        traversal.values(pdef.label)
     }
 
 

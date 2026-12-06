@@ -5,7 +5,8 @@ The [Carnival Gradle Plugin](https://plugins.gradle.org/plugin/io.github.carniva
 The plugin can be built from source and deployed to your local maven repository by:
 
 ```
-./gradlew :carnival-gradle:publishToMavenLocal
+cd carnival-gradle
+./gradlew publishToMavenLocal
 ```
 
 To use the plugin, add something like the following to `build.gradle`:

@@ -37,6 +37,7 @@ class GremlinTraitUtilities {
     static boolean isStrictTransactions() {
         strictTransactions.get() == true
     }
+    
     /**
      * Call the supplied closure passing in the graph and traversal source if
      * they are present.

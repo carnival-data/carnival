@@ -435,6 +435,43 @@ class TinkerpopExtensionsSpec extends Specification {
 
 
 
+    def "isa matches any vertex definition by its label and namespace"() {
+        given:
+        def first = VX.THING.instance().create(graph)
+        def second = VX2.THING.instance().create(graph)
+        // The label and namespace each match a supplied definition, but belong to different definitions.
+        graph.addVertex(T.label, VX.THING.label,
+            Base.PX.ELEMENT_LABEL.label, VX.THING.label,
+            Base.PX.NAME_SPACE.label, VX2.THING.nameSpace)
+
+        when:
+        def matches = g.V().isa(VX.THING, VX2.THING, VX.THING).toList()
+
+        then:
+        matches.size() == 2
+        matches.toSet() == [first, second] as Set
+    }
+
+
+    def "isa matches any edge definition by its label and namespace"() {
+        given:
+        def from = VX.THING.instance().create(graph)
+        def to = VX.THING.instance().create(graph)
+        def first = EX.IS_NOT.instance().from(from).to(to).create()
+        def second = EX2.IS_NOT.instance().from(from).to(to).create()
+        from.addEdge(EX.IS_NOT.label, to,
+            Base.PX.ELEMENT_LABEL.label, EX.IS_NOT.label,
+            Base.PX.NAME_SPACE.label, EX2.IS_NOT.nameSpace)
+
+        when:
+        def matches = g.E().isa(EX.IS_NOT, EX2.IS_NOT).toList()
+
+        then:
+        matches.size() == 2
+        matches.toSet() == [first, second] as Set
+    }
+
+
     /*def "nextOne"() {
         given:
         def res

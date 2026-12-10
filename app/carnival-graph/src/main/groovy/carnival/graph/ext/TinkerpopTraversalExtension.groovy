@@ -13,10 +13,12 @@ import groovy.transform.EqualsAndHashCode
 import org.apache.tinkerpop.gremlin.process.traversal.util.DefaultTraversal
 import org.apache.tinkerpop.gremlin.process.traversal.dsl.graph.GraphTraversal
 import org.apache.tinkerpop.gremlin.process.traversal.Order
+import org.apache.tinkerpop.gremlin.process.traversal.Traversal
 import org.apache.tinkerpop.gremlin.structure.Vertex
 import org.apache.tinkerpop.gremlin.process.traversal.dsl.graph.__
 
 import carnival.graph.EdgeDefinition
+import carnival.graph.ElementDefinition
 import carnival.graph.VertexDefinition
 import carnival.graph.PropertyDefinition
 import carnival.graph.Base
@@ -164,10 +166,7 @@ class TinkerpopTraversalExtension {
      * @return          The modified traversal
      */
     static GraphTraversal isa(DefaultTraversal traversal, VertexDefinition vdef) {
-        traversal.has(Base.PX.ELEMENT_LABEL.label, vdef.label)
-            .has(Base.PX.NAME_SPACE.label, vdef.nameSpace)
-        /*traversal.hasLabel(vdef.label)
-            .has(Base.PX.NAME_SPACE.label, vdef.nameSpace)*/
+        hasDefinition(traversal, vdef)
     }
 
 
@@ -180,10 +179,29 @@ class TinkerpopTraversalExtension {
      * @return          The modified traversal
      */
     static GraphTraversal isa(DefaultTraversal traversal, EdgeDefinition edef) {
-        traversal.has(Base.PX.ELEMENT_LABEL.label, edef.label)
-            .has(Base.PX.NAME_SPACE.label, edef.nameSpace)
-        /*traversal.hasLabel(edef.label)
-            .has(Base.PX.NAME_SPACE.label, edef.nameSpace)*/
+        hasDefinition(traversal, edef)
+    }
+
+    /** Filters vertices that match any of the supplied definitions. */
+    static GraphTraversal isa(DefaultTraversal traversal, VertexDefinition first, VertexDefinition second, VertexDefinition... rest) {
+        isaAny(traversal, [first, second] + rest.toList())
+    }
+
+    /** Filters edges that match any of the supplied definitions. */
+    static GraphTraversal isa(DefaultTraversal traversal, EdgeDefinition first, EdgeDefinition second, EdgeDefinition... rest) {
+        isaAny(traversal, [first, second] + rest.toList())
+    }
+
+    private static GraphTraversal isaAny(DefaultTraversal traversal, List<ElementDefinition> definitions) {
+        Traversal[] alternatives = definitions.collect { definition ->
+            hasDefinition(__.start(), definition)
+        } as Traversal[]
+        traversal.or(alternatives)
+    }
+
+    private static GraphTraversal hasDefinition(GraphTraversal traversal, ElementDefinition definition) {
+        traversal.has(Base.PX.ELEMENT_LABEL.label, definition.label)
+            .has(Base.PX.NAME_SPACE.label, definition.nameSpace)
     }
 
 

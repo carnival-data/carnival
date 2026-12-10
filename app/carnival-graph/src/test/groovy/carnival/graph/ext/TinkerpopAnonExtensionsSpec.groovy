@@ -251,6 +251,21 @@ class TinkerpopAnonExtensionsSpec extends Specification {
         g.V(to).local(__.inE(EX.IS_NOT)).toList() == [edge]
     }
 
+    def "anonymous isa accepts multiple vertex and edge definitions"() {
+        given:
+        def firstVertex = VX.THING.instance().create(graph)
+        def secondVertex = VX2.THING.instance().create(graph)
+        def thirdVertex = VX3.SHIBA_INU.instance().create(graph)
+        VX3.COLLIE.instance().create(graph)
+        def firstEdge = EX.IS_NOT.instance().from(firstVertex).to(secondVertex).create()
+        def secondEdge = EX2.IS_NOT.instance().from(firstVertex).to(secondVertex).create()
+
+        expect:
+        g.V().where(__.isa(VX.THING, VX2.THING, VX3.SHIBA_INU)).toSet() ==
+            [firstVertex, secondVertex, thirdVertex] as Set
+        g.E().where(__.isa(EX.IS_NOT, EX2.IS_NOT, EX.IS_NOT)).toSet() == [firstEdge, secondEdge] as Set
+    }
+
     def "anonymous hasNot filters by property definition"() {
         given:
         def withId = VX.THING.instance().withProperty(PX.ID, '58').create(graph)

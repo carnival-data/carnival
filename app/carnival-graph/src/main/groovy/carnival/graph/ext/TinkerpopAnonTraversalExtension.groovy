@@ -78,6 +78,16 @@ class TinkerpopAnonTraversalExtension {
         .has(Base.PX.NAME_SPACE.label, edef.nameSpace)
     }
 
+    /** Filters vertices that match any of the supplied definitions. */
+    static GraphTraversal isa(__ traversal, VertexDefinition first, VertexDefinition second, VertexDefinition... rest) {
+        TinkerpopTraversalExtension.isa(__.start(), first, second, rest)
+    }
+
+    /** Filters edges that match any of the supplied definitions. */
+    static GraphTraversal isa(__ traversal, EdgeDefinition first, EdgeDefinition second, EdgeDefinition... rest) {
+        TinkerpopTraversalExtension.isa(__.start(), first, second, rest)
+    }
+
     /** @see TinkerpopTraversalExtension#has(DefaultTraversal, PropertyDefinition) */
     static GraphTraversal has(__ traversal, PropertyDefinition pdef) {
         __.has(pdef.label)

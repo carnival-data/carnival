@@ -56,6 +56,31 @@ class TinkerpopTraversalExtension {
     }
 
 
+    static GraphTraversal properties(DefaultTraversal traversal, PropertyDefinition first, PropertyDefinition... rest) {
+        traversal.properties(propertyLabels(first, rest))
+    }
+
+    static GraphTraversal values(DefaultTraversal traversal, PropertyDefinition first, PropertyDefinition... rest) {
+        traversal.values(propertyLabels(first, rest))
+    }
+
+    static GraphTraversal valueMap(DefaultTraversal traversal, PropertyDefinition first, PropertyDefinition... rest) {
+        traversal.valueMap(propertyLabels(first, rest))
+    }
+
+    static GraphTraversal elementMap(DefaultTraversal traversal, PropertyDefinition first, PropertyDefinition... rest) {
+        traversal.elementMap(propertyLabels(first, rest))
+    }
+
+    static GraphTraversal propertyMap(DefaultTraversal traversal, PropertyDefinition first, PropertyDefinition... rest) {
+        traversal.propertyMap(propertyLabels(first, rest))
+    }
+
+    private static String[] propertyLabels(PropertyDefinition first, PropertyDefinition[] rest) {
+        ([first] + rest.toList())*.label as String[]
+    }
+
+
     /** 
      * This step can be applied to vertices that represent classes finding
      * all vertices that represent instances of the class or any of its sub-

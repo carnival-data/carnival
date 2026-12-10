@@ -113,27 +113,23 @@ class TinkerpopAnonTraversalExtension {
     }
 
     static GraphTraversal properties(__ traversal, PropertyDefinition first, PropertyDefinition... rest) {
-        __.properties(propertyLabels(first, rest))
+        TinkerpopTraversalExtension.properties(__.start(), first, rest)
     }
 
     static GraphTraversal values(__ traversal, PropertyDefinition first, PropertyDefinition... rest) {
-        __.values(propertyLabels(first, rest))
+        TinkerpopTraversalExtension.values(__.start(), first, rest)
     }
 
     static GraphTraversal valueMap(__ traversal, PropertyDefinition first, PropertyDefinition... rest) {
-        __.valueMap(propertyLabels(first, rest))
+        TinkerpopTraversalExtension.valueMap(__.start(), first, rest)
     }
 
     static GraphTraversal elementMap(__ traversal, PropertyDefinition first, PropertyDefinition... rest) {
-        __.elementMap(propertyLabels(first, rest))
+        TinkerpopTraversalExtension.elementMap(__.start(), first, rest)
     }
 
     static GraphTraversal propertyMap(__ traversal, PropertyDefinition first, PropertyDefinition... rest) {
-        __.propertyMap(propertyLabels(first, rest))
-    }
-
-    private static String[] propertyLabels(PropertyDefinition first, PropertyDefinition[] rest) {
-        ([first] + rest.toList())*.label as String[]
+        TinkerpopTraversalExtension.propertyMap(__.start(), first, rest)
     }
 
     /** @see TinkerpopTraversalExtension#matchesOn(DefaultTraversal, PropertyDefinition, Vertex) */

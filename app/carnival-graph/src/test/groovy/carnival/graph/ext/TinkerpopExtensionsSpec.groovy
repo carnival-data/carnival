@@ -205,6 +205,36 @@ class TinkerpopExtensionsSpec extends Specification {
     */
 
 
+    def "#step projects properties by definition"() {
+        given:
+        def vertex = VX.THING.instance().withProperties(
+            PX.ID, '58',
+            PX.NAME, 'Thing',
+            PX.CREATED, new Date(0)
+        ).create(graph)
+
+        expect:
+        g.V(vertex)."$step"(PX.ID).toList() ==
+            g.V(vertex)."$step"(PX.ID.label).toList()
+        g.V(vertex)."$step"(PX.ID, PX.NAME).toList() ==
+            g.V(vertex)."$step"(PX.ID.label, PX.NAME.label).toList()
+
+        where:
+        step << ['properties', 'values', 'valueMap', 'elementMap', 'propertyMap']
+    }
+
+
+    def "projection without property keys still includes all properties"() {
+        given:
+        def vertex = VX.THING.instance().withProperties(PX.ID, '58', PX.NAME, 'Thing').create(graph)
+
+        expect:
+        def projection = g.V(vertex).valueMap().next()
+        projection[PX.ID.label] == ['58']
+        projection[PX.NAME.label] == ['Thing']
+    }
+
+
     def "match on differing properties"() {
         when:
         def v1 = VX.THING.instance().withProperty(PX.ID, '58').create(graph)

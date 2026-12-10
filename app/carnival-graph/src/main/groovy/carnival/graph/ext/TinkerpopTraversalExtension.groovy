@@ -14,6 +14,7 @@ import org.apache.tinkerpop.gremlin.process.traversal.util.DefaultTraversal
 import org.apache.tinkerpop.gremlin.process.traversal.dsl.graph.GraphTraversal
 import org.apache.tinkerpop.gremlin.process.traversal.Order
 import org.apache.tinkerpop.gremlin.process.traversal.Traversal
+import org.apache.tinkerpop.gremlin.structure.Direction
 import org.apache.tinkerpop.gremlin.structure.Vertex
 import org.apache.tinkerpop.gremlin.process.traversal.dsl.graph.__
 
@@ -230,6 +231,10 @@ class TinkerpopTraversalExtension {
         traversal.bothE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace)
     }
 
+    static GraphTraversal bothE(DefaultTraversal traversal, EdgeDefinition first, EdgeDefinition second, EdgeDefinition... rest) {
+        edgesMatching(traversal, Direction.BOTH, [first, second] + rest.toList())
+    }
+
 
     /** 
      * Extension of the Out step that traverses edges matching the given edge
@@ -256,6 +261,10 @@ class TinkerpopTraversalExtension {
         traversal.outE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace)
     }
 
+    static GraphTraversal outE(DefaultTraversal traversal, EdgeDefinition first, EdgeDefinition second, EdgeDefinition... rest) {
+        edgesMatching(traversal, Direction.OUT, [first, second] + rest.toList())
+    }
+
 
     /** 
      * Extension of the In step that traverses edges matching the given edge
@@ -280,6 +289,18 @@ class TinkerpopTraversalExtension {
      */
     static GraphTraversal inE(DefaultTraversal traversal, EdgeDefinition edef) {
         traversal.inE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace)
+    }
+
+    static GraphTraversal inE(DefaultTraversal traversal, EdgeDefinition first, EdgeDefinition second, EdgeDefinition... rest) {
+        edgesMatching(traversal, Direction.IN, [first, second] + rest.toList())
+    }
+
+    private static GraphTraversal edgesMatching(DefaultTraversal traversal, Direction direction, List<EdgeDefinition> definitions) {
+        String[] labels = definitions*.label.unique() as String[]
+        Traversal[] alternatives = definitions.collect { definition ->
+            __.hasLabel(definition.label).has(Base.PX.NAME_SPACE.label, definition.nameSpace)
+        } as Traversal[]
+        traversal.toE(direction, labels).or(alternatives)
     }
 
 

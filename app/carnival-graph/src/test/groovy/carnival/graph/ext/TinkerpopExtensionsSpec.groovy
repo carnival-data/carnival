@@ -48,7 +48,8 @@ class TinkerpopExtensionsSpec extends Specification {
 
     @EdgeModel
     static enum EX {
-        IS_NOT
+        IS_NOT,
+        IS_RELATED_TO
     }
 
     @EdgeModel
@@ -405,6 +406,33 @@ class TinkerpopExtensionsSpec extends Specification {
         g.V(v1).out(EX.IS_NOT).tryNext().isPresent()
         g.V(v1).out(EX.IS_NOT).next() == v2
         !g.V(v2).out(EX.IS_NOT).tryNext().isPresent()
+    }
+
+
+    def "#step follows edges matching any of the supplied definitions"() {
+        given:
+        def vertex = VX.THING.instance().create(graph)
+        def neighbor = VX.THING.instance().create(graph)
+        def first = EX.IS_NOT.instance().from(vertex).to(neighbor).create()
+        def second = EX2.IS_NOT.instance().from(vertex).to(neighbor).create()
+        def third = EX.IS_RELATED_TO.instance().from(neighbor).to(vertex).create()
+        // Navigation also accepts edges with a native label and namespace but no element-label property.
+        def parallel = vertex.addEdge(EX.IS_NOT.label, neighbor, Base.PX.NAME_SPACE.label, EX.IS_NOT.nameSpace)
+        vertex.addEdge(EX.IS_NOT.label, neighbor, Base.PX.NAME_SPACE.label, EX2.IS_NOT.nameSpace)
+        neighbor.addEdge(EX2.IS_NOT.label, vertex, Base.PX.NAME_SPACE.label, EX.IS_NOT.nameSpace)
+        def expected = [outgoing: [first, second, parallel], incoming: [third]]
+
+        when:
+        def edges = g.V(vertex)."$step"(EX.IS_NOT, EX2.IS_NOT, EX.IS_RELATED_TO, EX.IS_NOT).toList()
+
+        then:
+        edges.countBy { it } == directions.collectMany { expected[it] }.countBy { it }
+
+        where:
+        step    | directions
+        'outE'  | ['outgoing']
+        'inE'   | ['incoming']
+        'bothE' | ['outgoing', 'incoming']
     }
 
 

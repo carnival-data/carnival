@@ -251,6 +251,21 @@ class TinkerpopAnonExtensionsSpec extends Specification {
         g.V(to).local(__.inE(EX.IS_NOT)).toList() == [edge]
     }
 
+    def "anonymous edge steps accept multiple definitions"() {
+        given:
+        def vertex = VX.THING.instance().create(graph)
+        def neighbor = VX.THING.instance().create(graph)
+        def outgoing = EX.IS_NOT.instance().from(vertex).to(neighbor).create()
+        def incoming = EX2.IS_NOT.instance().from(neighbor).to(vertex).create()
+        vertex.addEdge(EX.IS_NOT.label, neighbor, Base.PX.NAME_SPACE.label, EX2.IS_NOT.nameSpace)
+
+        expect:
+        g.V(vertex).local(__.outE(EX.IS_NOT, EX2.IS_NOT)).toList() == [outgoing]
+        g.V(vertex).local(__.inE(EX.IS_NOT, EX2.IS_NOT)).toList() == [incoming]
+        g.V(vertex).local(__.bothE(EX.IS_NOT, EX2.IS_NOT, EX.IS_NOT)).toList().countBy { it } ==
+            [(outgoing): 1, (incoming): 1]
+    }
+
     def "anonymous isa accepts multiple vertex and edge definitions"() {
         given:
         def firstVertex = VX.THING.instance().create(graph)

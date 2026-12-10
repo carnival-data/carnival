@@ -35,7 +35,11 @@ class TinkerpopAnonTraversalExtension {
 
     /** @see TinkerpopTraversalExtension#out(DefaultTraversal, EdgeDefinition) */
     static GraphTraversal out(__ traversal, EdgeDefinition edef) {
-        __.outE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace).inV()
+        TinkerpopTraversalExtension.out(__.start(), edef)
+    }
+
+    static GraphTraversal out(__ traversal, EdgeDefinition first, EdgeDefinition second, EdgeDefinition... rest) {
+        TinkerpopTraversalExtension.out(__.start(), first, second, rest)
     }
 
     /** @see TinkerpopTraversalExtension#outE(DefaultTraversal, EdgeDefinition) */
@@ -49,7 +53,11 @@ class TinkerpopAnonTraversalExtension {
 
     /** @see TinkerpopTraversalExtension#both(DefaultTraversal, EdgeDefinition) */
     static GraphTraversal both(__ traversal, EdgeDefinition edef) {
-        __.bothE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace).otherV()
+        TinkerpopTraversalExtension.both(__.start(), edef)
+    }
+
+    static GraphTraversal both(__ traversal, EdgeDefinition first, EdgeDefinition second, EdgeDefinition... rest) {
+        TinkerpopTraversalExtension.both(__.start(), first, second, rest)
     }
 
     /** @see TinkerpopTraversalExtension#both(DefaultTraversal, EdgeDefinition) */
@@ -63,7 +71,11 @@ class TinkerpopAnonTraversalExtension {
 
     /** @see TinkerpopTraversalExtension#in(DefaultTraversal, EdgeDefinition) */
     static GraphTraversal "in"(__ traversal, EdgeDefinition edef) {
-        __.inE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace).outV()
+        TinkerpopTraversalExtension."in"(__.start(), edef)
+    }
+
+    static GraphTraversal "in"(__ traversal, EdgeDefinition first, EdgeDefinition second, EdgeDefinition... rest) {
+        TinkerpopTraversalExtension."in"(__.start(), first, second, rest)
     }
 
     /** @see TinkerpopTraversalExtension#inE(DefaultTraversal, EdgeDefinition) */

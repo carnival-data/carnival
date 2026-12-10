@@ -409,30 +409,34 @@ class TinkerpopExtensionsSpec extends Specification {
     }
 
 
-    def "#step follows edges matching any of the supplied definitions"() {
+    def "#edgeStep and #vertexStep follow edges matching any of the supplied definitions"() {
         given:
         def vertex = VX.THING.instance().create(graph)
-        def neighbor = VX.THING.instance().create(graph)
-        def first = EX.IS_NOT.instance().from(vertex).to(neighbor).create()
-        def second = EX2.IS_NOT.instance().from(vertex).to(neighbor).create()
-        def third = EX.IS_RELATED_TO.instance().from(neighbor).to(vertex).create()
+        def outNeighbor = VX.THING.instance().create(graph)
+        def inNeighbor = VX.THING.instance().create(graph)
+        def first = EX.IS_NOT.instance().from(vertex).to(outNeighbor).create()
+        def second = EX2.IS_NOT.instance().from(vertex).to(outNeighbor).create()
+        def third = EX.IS_RELATED_TO.instance().from(inNeighbor).to(vertex).create()
         // Navigation also accepts edges with a native label and namespace but no element-label property.
-        def parallel = vertex.addEdge(EX.IS_NOT.label, neighbor, Base.PX.NAME_SPACE.label, EX.IS_NOT.nameSpace)
-        vertex.addEdge(EX.IS_NOT.label, neighbor, Base.PX.NAME_SPACE.label, EX2.IS_NOT.nameSpace)
-        neighbor.addEdge(EX2.IS_NOT.label, vertex, Base.PX.NAME_SPACE.label, EX.IS_NOT.nameSpace)
-        def expected = [outgoing: [first, second, parallel], incoming: [third]]
+        def parallel = vertex.addEdge(EX.IS_NOT.label, outNeighbor, Base.PX.NAME_SPACE.label, EX.IS_NOT.nameSpace)
+        vertex.addEdge(EX.IS_NOT.label, outNeighbor, Base.PX.NAME_SPACE.label, EX2.IS_NOT.nameSpace)
+        inNeighbor.addEdge(EX2.IS_NOT.label, vertex, Base.PX.NAME_SPACE.label, EX.IS_NOT.nameSpace)
+        def expectedEdges = [outgoing: [first, second, parallel], incoming: [third]]
+        def expectedVertices = [outgoing: [outNeighbor, outNeighbor, outNeighbor], incoming: [inNeighbor]]
 
         when:
-        def edges = g.V(vertex)."$step"(EX.IS_NOT, EX2.IS_NOT, EX.IS_RELATED_TO, EX.IS_NOT).toList()
+        def edges = g.V(vertex)."$edgeStep"(EX.IS_NOT, EX2.IS_NOT, EX.IS_RELATED_TO, EX.IS_NOT).toList()
+        def vertices = g.V(vertex)."$vertexStep"(EX.IS_NOT, EX2.IS_NOT, EX.IS_RELATED_TO, EX.IS_NOT).toList()
 
         then:
-        edges.countBy { it } == directions.collectMany { expected[it] }.countBy { it }
+        edges.countBy { it } == directions.collectMany { expectedEdges[it] }.countBy { it }
+        vertices.countBy { it } == directions.collectMany { expectedVertices[it] }.countBy { it }
 
         where:
-        step    | directions
-        'outE'  | ['outgoing']
-        'inE'   | ['incoming']
-        'bothE' | ['outgoing', 'incoming']
+        edgeStep | vertexStep | directions
+        'outE'   | 'out'      | ['outgoing']
+        'inE'    | 'in'       | ['incoming']
+        'bothE'  | 'both'     | ['outgoing', 'incoming']
     }
 
 

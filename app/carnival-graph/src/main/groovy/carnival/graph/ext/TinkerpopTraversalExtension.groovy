@@ -215,7 +215,11 @@ class TinkerpopTraversalExtension {
      * @return          The modified traversal
      */
     static GraphTraversal both(DefaultTraversal traversal, EdgeDefinition edef) {
-        traversal.bothE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace).otherV()
+        bothE(traversal, edef).otherV()
+    }
+
+    static GraphTraversal both(DefaultTraversal traversal, EdgeDefinition first, EdgeDefinition second, EdgeDefinition... rest) {
+        bothE(traversal, first, second, rest).otherV()
     }
 
 
@@ -245,7 +249,11 @@ class TinkerpopTraversalExtension {
      * @return          The modified traversal
      */
     static GraphTraversal out(DefaultTraversal traversal, EdgeDefinition edef) {
-        traversal.outE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace).inV()
+        outE(traversal, edef).inV()
+    }
+
+    static GraphTraversal out(DefaultTraversal traversal, EdgeDefinition first, EdgeDefinition second, EdgeDefinition... rest) {
+        outE(traversal, first, second, rest).inV()
     }
 
 
@@ -275,7 +283,11 @@ class TinkerpopTraversalExtension {
      * @return          The modified traversal
      */
     static GraphTraversal "in"(DefaultTraversal traversal, EdgeDefinition edef) {
-        traversal.inE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace).outV()
+        inE(traversal, edef).outV()
+    }
+
+    static GraphTraversal "in"(DefaultTraversal traversal, EdgeDefinition first, EdgeDefinition second, EdgeDefinition... rest) {
+        inE(traversal, first, second, rest).outV()
     }
 
 

@@ -14,6 +14,7 @@ import org.apache.tinkerpop.gremlin.process.traversal.util.DefaultTraversal
 import org.apache.tinkerpop.gremlin.process.traversal.dsl.graph.GraphTraversal
 import org.apache.tinkerpop.gremlin.process.traversal.dsl.graph.__
 import org.apache.tinkerpop.gremlin.process.traversal.Order
+import org.apache.tinkerpop.gremlin.structure.Vertex
 
 import carnival.graph.EdgeDefinition
 import carnival.graph.VertexDefinition
@@ -37,6 +38,11 @@ class TinkerpopAnonTraversalExtension {
         __.outE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace).inV()
     }
 
+    /** @see TinkerpopTraversalExtension#outE(DefaultTraversal, EdgeDefinition) */
+    static GraphTraversal outE(__ traversal, EdgeDefinition edef) {
+        TinkerpopTraversalExtension.outE(__.start(), edef)
+    }
+
     /** @see TinkerpopTraversalExtension#both(DefaultTraversal, EdgeDefinition) */
     static GraphTraversal both(__ traversal, EdgeDefinition edef) {
         __.bothE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace).otherV()
@@ -50,6 +56,11 @@ class TinkerpopAnonTraversalExtension {
     /** @see TinkerpopTraversalExtension#in(DefaultTraversal, EdgeDefinition) */
     static GraphTraversal "in"(__ traversal, EdgeDefinition edef) {
         __.inE(edef.label).has(Base.PX.NAME_SPACE.label, edef.nameSpace).outV()
+    }
+
+    /** @see TinkerpopTraversalExtension#inE(DefaultTraversal, EdgeDefinition) */
+    static GraphTraversal inE(__ traversal, EdgeDefinition edef) {
+        TinkerpopTraversalExtension.inE(__.start(), edef)
     }
 
     /** @see TinkerpopTraversalExtension#isa(DefaultTraversal, VertexDefinition) */
@@ -72,20 +83,15 @@ class TinkerpopAnonTraversalExtension {
         __.has(pdef.label)
     }
 
+    /** @see TinkerpopTraversalExtension#hasNot(DefaultTraversal, PropertyDefinition) */
+    static GraphTraversal hasNot(__ traversal, PropertyDefinition pdef) {
+        TinkerpopTraversalExtension.hasNot(__.start(), pdef)
+    }
+
     /** @see TinkerpopTraversalExtension#has(DefaultTraversal, PropertyDefinition, Enum) */
     static GraphTraversal has(__ traversal, PropertyDefinition pdef, Enum value) {
         __.has(pdef.label, value.name())
     }
-
-    /*
-    static GraphTraversal has(__ traversal, PropertyDefinition pdef, String value) {
-        traversal.has(pdef.label, value)
-    }
-
-    static GraphTraversal has(__ traversal, PropertyDefinition pdef, Date value) {
-        traversal.has(pdef.label, value)
-    }
-    */
 
     /** @see TinkerpopTraversalExtension#has(DefaultTraversal, PropertyDefinition, Object) */
     static GraphTraversal has(__ traversal, PropertyDefinition pdef, Object value) {
@@ -97,16 +103,6 @@ class TinkerpopAnonTraversalExtension {
     }
 
     /** @see TinkerpopTraversalExtension#has(DefaultTraversal, PropertyDefinition, Object) */
-    static GraphTraversal by(__ traversal, PropertyDefinition pdef) {
-        __.by(pdef.label)
-    }
-
-    /** @see TinkerpopTraversalExtension#has(DefaultTraversal, PropertyDefinition, Object) */
-    static GraphTraversal by(__ traversal, PropertyDefinition pdef, Order orderBy) {
-        __.by(pdef.label, orderBy)
-    }
-
-    /** @see TinkerpopTraversalExtension#has(DefaultTraversal, PropertyDefinition, Object) */
     static GraphTraversal properties(__ traversal, PropertyDefinition pdef) {
         __.properties(pdef.label)
     }
@@ -115,5 +111,56 @@ class TinkerpopAnonTraversalExtension {
     static GraphTraversal values(__ traversal, PropertyDefinition pdef) {
         __.values(pdef.label)
     }
+
+    static GraphTraversal properties(__ traversal, PropertyDefinition first, PropertyDefinition... rest) {
+        __.properties(propertyLabels(first, rest))
+    }
+
+    static GraphTraversal values(__ traversal, PropertyDefinition first, PropertyDefinition... rest) {
+        __.values(propertyLabels(first, rest))
+    }
+
+    static GraphTraversal valueMap(__ traversal, PropertyDefinition first, PropertyDefinition... rest) {
+        __.valueMap(propertyLabels(first, rest))
+    }
+
+    static GraphTraversal elementMap(__ traversal, PropertyDefinition first, PropertyDefinition... rest) {
+        __.elementMap(propertyLabels(first, rest))
+    }
+
+    static GraphTraversal propertyMap(__ traversal, PropertyDefinition first, PropertyDefinition... rest) {
+        __.propertyMap(propertyLabels(first, rest))
+    }
+
+    private static String[] propertyLabels(PropertyDefinition first, PropertyDefinition[] rest) {
+        ([first] + rest.toList())*.label as String[]
+    }
+
+    /** @see TinkerpopTraversalExtension#matchesOn(DefaultTraversal, PropertyDefinition, Vertex) */
+    static GraphTraversal matchesOn(__ traversal, PropertyDefinition pdef, Vertex vertex) {
+        TinkerpopTraversalExtension.matchesOn(__.start(), pdef, vertex)
+    }
+
+    /** @see TinkerpopTraversalExtension#matchesOn(DefaultTraversal, PropertyDefinition, Vertex, PropertyDefinition) */
+    static GraphTraversal matchesOn(__ traversal, PropertyDefinition traversalPdef, Vertex vertex, PropertyDefinition vertexPdef) {
+        TinkerpopTraversalExtension.matchesOn(__.start(), traversalPdef, vertex, vertexPdef)
+    }
+
+    /*
+    static GraphTraversal has(__ traversal, PropertyDefinition pdef, String value) {
+        traversal.has(pdef.label, value)
+    }
+    static GraphTraversal has(__ traversal, PropertyDefinition pdef, Date value) {
+        traversal.has(pdef.label, value)
+    }
+    */
+
+    /* these methods are not part of the __ specification and have been removed.
+    static GraphTraversal by(__ traversal, PropertyDefinition pdef) {
+        __.by(pdef.label)
+    }
+    static GraphTraversal by(__ traversal, PropertyDefinition pdef, Order orderBy) {
+        __.by(pdef.label, orderBy)
+    }*/
 
 }

@@ -236,6 +236,88 @@ class TinkerpopAnonExtensionsSpec extends Specification {
         groups.get(v2).contains(v3)
     }
 
+    def "anonymous edge steps respect direction and namespace"() {
+        given:
+        def from = VX.THING.instance().create(graph)
+        def to = VX.THING.instance().create(graph)
+        def edge = EX.IS_NOT.instance().from(from).to(to).create()
+        EX.IS_NOT.instance().from(to).to(from).create()
+        // Carnival normally encodes the namespace in the label. Force a label collision.
+        from.addEdge(edge.label(), to, Base.PX.NAME_SPACE.label, EX2.IS_NOT.nameSpace)
+
+        expect:
+        EX.IS_NOT.nameSpace != EX2.IS_NOT.nameSpace
+        g.V(from).local(__.outE(EX.IS_NOT)).toList() == [edge]
+        g.V(to).local(__.inE(EX.IS_NOT)).toList() == [edge]
+    }
+
+    def "anonymous hasNot filters by property definition"() {
+        given:
+        def withId = VX.THING.instance().withProperty(PX.ID, '58').create(graph)
+        def withoutId = VX.THING.instance().create(graph)
+
+        expect:
+        g.V(withId, withoutId).where(__.hasNot(PX.ID)).toList() == [withoutId]
+    }
+
+    def "anonymous matchesOn compares the same property definition"() {
+        given:
+        def reference = VX.THING.instance().withProperty(PX.ID, '58').create(graph)
+        def matching = VX.THING.instance().withProperty(PX.ID, '58').create(graph)
+        def different = VX.THING.instance().withProperty(PX.ID, '59').create(graph)
+        def missing = VX.THING.instance().create(graph)
+
+        expect:
+        g.V(matching, different, missing).where(__.matchesOn(PX.ID, reference)).toList() == [matching]
+        g.V(matching, different, missing).where(__.matchesOn(PX.ID, missing)).toList() == [missing]
+    }
+
+    def "anonymous matchesOn compares different property definitions"() {
+        given:
+        def birth = new Date(0)
+        def reference = VX3.COLLIE.instance().withProperty(PX3.DATE_OF_BIRTH, birth).create(graph)
+        def matching = VX.THING.instance().withProperty(PX.ID, birth).create(graph)
+        def different = VX.THING.instance().withProperty(PX.ID, new Date(1)).create(graph)
+        def missing = VX.THING.instance().create(graph)
+        def referenceWithoutBirthDate = VX3.COLLIE.instance().create(graph)
+
+        expect:
+        g.V(matching, different, missing)
+            .where(__.matchesOn(PX.ID, reference, PX3.DATE_OF_BIRTH)).toList() == [matching]
+        g.V(matching, different, missing)
+            .where(__.matchesOn(PX.ID, referenceWithoutBirthDate, PX3.DATE_OF_BIRTH)).toList() == [missing]
+    }
+
+    def "anonymous #step accepts multiple property definitions"() {
+        given:
+        def collie = VX3.COLLIE.instance().withProperties(
+            PX3.ID, '58',
+            PX3.DATE_OF_BIRTH, new Date(0)
+        ).create(graph)
+
+        expect:
+        g.V(collie).local(__."$step"(PX3.ID, PX3.DATE_OF_BIRTH)).toList() ==
+            g.V(collie).local(__."$step"(PX3.ID.label, PX3.DATE_OF_BIRTH.label)).toList()
+
+        where:
+        step << ['properties', 'values', 'valueMap', 'elementMap', 'propertyMap']
+    }
+
+    def "anonymous #step accepts a single property definition"() {
+        given:
+        def collie = VX3.COLLIE.instance().withProperties(
+            PX3.ID, '58',
+            PX3.DATE_OF_BIRTH, new Date(0)
+        ).create(graph)
+
+        expect:
+        g.V(collie).local(__."$step"(PX3.ID)).toList() ==
+            g.V(collie).local(__."$step"(PX3.ID.label)).toList()
+
+        where:
+        step << ['properties', 'values', 'valueMap', 'elementMap', 'propertyMap']
+    }
+
 }
 
 

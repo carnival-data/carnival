@@ -467,6 +467,12 @@ class TinkerpopTraversalExtension {
     }
 
 
+    /** Modulates the preceding step with a property definition and a custom comparator. */
+    static GraphTraversal by(DefaultTraversal traversal, PropertyDefinition pdef, Comparator<?> comparator) {
+        traversal.by(pdef.label, comparator)
+    }
+
+
     /** 
      * Extension of the By step that accepts a property definition.
      *

@@ -309,6 +309,22 @@ class TinkerpopExtensionsSpec extends Specification {
     }
 
 
+    def "order by a property definition and a custom comparator"() {
+        given:
+        def longName = VX.THING.instance().withProperty(PX.NAME, 'bbb').create(graph)
+        def shortName = VX.THING.instance().withProperty(PX.NAME, 'a').create(graph)
+        def mediumName = VX.THING.instance().withProperty(PX.NAME, 'cc').create(graph)
+        Comparator<String> byLength = { String left, String right ->
+            left.length() <=> right.length()
+        } as Comparator<String>
+
+        expect:
+        g.V().order().by(PX.NAME, byLength).toList() == [shortName, mediumName, longName]
+        g.V().fold().local(__.unfold().order().by(PX.NAME, byLength)).toList() ==
+            [shortName, mediumName, longName]
+    }
+
+
     def "has pdef date value"() {
         expect:
         g.V().isa(VX.THING).count().next() == 0
